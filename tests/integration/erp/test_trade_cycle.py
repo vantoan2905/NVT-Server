@@ -63,6 +63,7 @@ def api():
                     f"SELECT id FROM nvt_dev.erp_documents WHERE company_id IN ({companies})"
                 )
                 for statement in (
+                    f"DELETE FROM nvt_dev.erp_gl_entries WHERE company_id IN ({companies})",
                     f"DELETE FROM nvt_dev.erp_document_lines WHERE document_id IN ({documents})",
                     f"UPDATE nvt_dev.erp_documents SET amended_from = NULL WHERE id IN ({documents})",
                     f"DELETE FROM nvt_dev.erp_documents WHERE id IN ({documents})",
