@@ -4,10 +4,10 @@ from unittest.mock import Mock
 import pytest
 from fastapi import HTTPException
 
-from eke_ops.api.app import app
-from eke_ops.modules.identity.policy import Principal
-from eke_ops.modules.knowledge import controller as api
-from eke_ops.modules.knowledge import service
+from nvt_ops.api.app import app
+from nvt_ops.modules.identity.policy import Principal
+from nvt_ops.modules.knowledge import controller as api
+from nvt_ops.modules.knowledge import service
 
 
 def test_document_read_denied_before_fetching_chunks():
@@ -23,7 +23,7 @@ def test_document_read_denied_before_fetching_chunks():
         "projects": ["p"],
     }
     repo = Mock()
-    from eke_ops.modules.knowledge.dto import DocumentAccess
+    from nvt_ops.modules.knowledge.dto import DocumentAccess
 
     repo.get.return_value = DocumentAccess.from_row(document)
     audit = Mock()
@@ -46,7 +46,7 @@ def test_openapi_exposes_document_routes():
 
 
 def test_document_response_contract_omits_authorization_fields():
-    from eke_ops.modules.knowledge.dto import DocumentAccess
+    from nvt_ops.modules.knowledge.dto import DocumentAccess
 
     principal = Principal("u", "org", "Employee", frozenset(), frozenset())
     document = DocumentAccess("d", "Title", 1, "internal", "org", "org", (), ())

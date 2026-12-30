@@ -3,13 +3,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from eke_ops.modules.identity.policy import Principal
-from eke_ops.modules.retrieval.adapters.dense import DenseRetriever
-from eke_ops.modules.retrieval.adapters.hybrid import HybridRetriever, reciprocal_rank_fusion
-from eke_ops.modules.retrieval.adapters.memory_index import MemoryVectorIndex
-from eke_ops.modules.retrieval.adapters.qdrant_filter import access_filter
-from eke_ops.modules.retrieval.embedders import HashingEmbedder, create_embedder
-from eke_ops.modules.retrieval.ports import IndexedChunk, SearchHit, SearchRequest
+from nvt_ops.modules.identity.policy import Principal
+from nvt_ops.modules.retrieval.adapters.dense import DenseRetriever
+from nvt_ops.modules.retrieval.adapters.hybrid import HybridRetriever, reciprocal_rank_fusion
+from nvt_ops.modules.retrieval.adapters.memory_index import MemoryVectorIndex
+from nvt_ops.modules.retrieval.adapters.qdrant_filter import access_filter
+from nvt_ops.modules.retrieval.embedders import HashingEmbedder, create_embedder
+from nvt_ops.modules.retrieval.ports import IndexedChunk, SearchHit, SearchRequest
 
 ENG = Principal("eng", "org", "Employee", frozenset({"engineering"}), frozenset({"atlas"}))
 TEXTS = {

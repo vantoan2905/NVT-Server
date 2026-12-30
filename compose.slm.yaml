@@ -30,7 +30,7 @@ services:
       - slm-models:/models
     ports:
       - "127.0.0.1:${OCR_SLM_PORT:-8081}:8080"
-    networks: [eke-network]
+    networks: [nvt-network]
 
 volumes:
   slm-models:

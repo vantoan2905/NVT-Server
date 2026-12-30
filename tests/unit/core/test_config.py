@@ -2,8 +2,8 @@ from secrets import token_urlsafe
 
 import pytest
 
-from eke_ops.core import config
-from eke_ops.core.config import Settings
+from nvt_ops.core import config
+from nvt_ops.core.config import Settings
 
 
 def test_file_and_environment_precedence(tmp_path, monkeypatch):

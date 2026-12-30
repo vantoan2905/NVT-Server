@@ -3,13 +3,13 @@ from itertools import count
 
 import pytest
 
-from eke_ops.modules.chatbot.answer import ExtractiveAnswer
-from eke_ops.modules.evaluation import DatasetSnapshot, EvaluationCaseSpec
-from eke_ops.modules.experiments import ExperimentNotFound, ExperimentRunner, ExperimentService
-from eke_ops.modules.experiments.configuration_record import ConfigurationRecord
-from eke_ops.modules.experiments.experiment_record import ExperimentRecord
-from eke_ops.modules.identity.policy import AuthorizationDenied, Principal
-from eke_ops.modules.retrieval.ports import SearchHit
+from nvt_ops.modules.chatbot.answer import ExtractiveAnswer
+from nvt_ops.modules.evaluation import DatasetSnapshot, EvaluationCaseSpec
+from nvt_ops.modules.experiments import ExperimentNotFound, ExperimentRunner, ExperimentService
+from nvt_ops.modules.experiments.configuration_record import ConfigurationRecord
+from nvt_ops.modules.experiments.experiment_record import ExperimentRecord
+from nvt_ops.modules.identity.policy import AuthorizationDenied, Principal
+from nvt_ops.modules.retrieval.ports import SearchHit
 
 USERS = {
     "eng": Principal("eng", "org", "Employee", frozenset({"engineering"}), frozenset()),
@@ -228,7 +228,7 @@ def test_run_records_model_usage_and_cost():
     from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
     from langchain_core.messages import AIMessage
 
-    from eke_ops.modules.agents.rag.generation import chat_model_generator
+    from nvt_ops.modules.agents.rag.generation import chat_model_generator
 
     reply = AIMessage(
         content="15 March [S1]",

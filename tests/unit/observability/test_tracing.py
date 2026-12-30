@@ -6,16 +6,16 @@ from fastapi.testclient import TestClient
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.api.dependencies import get_identity_service, get_trace_service
-from eke_ops.core.config import Settings
-from eke_ops.modules.identity.dto import AuthenticatedAccount
-from eke_ops.modules.identity.policy import AuthorizationDenied, Principal
-from eke_ops.modules.observability import Tracer, TraceRecord, TraceService
-from eke_ops.modules.observability.trace_not_found import TraceNotFound
-from eke_ops.modules.retrieval.ports import SearchRequest
-from eke_ops.modules.retrieval.service import SearchService
-from eke_ops.modules.users.service import IdentityService
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.api.dependencies import get_identity_service, get_trace_service
+from nvt_ops.core.config import Settings
+from nvt_ops.modules.identity.dto import AuthenticatedAccount
+from nvt_ops.modules.identity.policy import AuthorizationDenied, Principal
+from nvt_ops.modules.observability import Tracer, TraceRecord, TraceService
+from nvt_ops.modules.observability.trace_not_found import TraceNotFound
+from nvt_ops.modules.retrieval.ports import SearchRequest
+from nvt_ops.modules.retrieval.service import SearchService
+from nvt_ops.modules.users.service import IdentityService
 
 READER = Principal("reader", "org", "Employee", frozenset(), frozenset())
 ENGINEER = Principal("engineer", "org", "AI Engineer", frozenset(), frozenset())
@@ -123,7 +123,7 @@ def test_trace_access_stays_within_the_user_and_organization():
 
 @pytest.fixture
 def api():
-    app = EkeApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
+    app = NvtApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
     account = AuthenticatedAccount("account", "user@example.test", "User", "user")
     app.state.services.guard.verify = Mock(return_value=(account, "token-hash"))
     identity = Mock(spec=IdentityService)

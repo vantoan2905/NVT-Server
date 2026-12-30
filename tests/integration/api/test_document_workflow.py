@@ -9,17 +9,17 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.core.config import Settings
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.core.config import Settings
 
 PDF = b"%PDF-1.7\n<< /Type /Page /Parent 1 0 R >>\n%%EOF"
 
 
 def test_authorized_library_version_chat_and_graph():
-    database_url = os.getenv("EKE_TEST_DATABASE_URL")
+    database_url = os.getenv("NVT_TEST_DATABASE_URL")
     if not database_url:
-        pytest.skip("set EKE_TEST_DATABASE_URL to a migrated test database")
-    app = EkeApplication(
+        pytest.skip("set NVT_TEST_DATABASE_URL to a migrated test database")
+    app = NvtApplication(
         Settings(
             env={
                 "DATABASE_URL": database_url,
@@ -51,24 +51,24 @@ def test_authorized_library_version_chat_and_graph():
                 )
             with engine.begin() as connection:
                 connection.execute(
-                    text("INSERT INTO eke_dev.organizations(id,name) VALUES (:id,'Test')"),
+                    text("INSERT INTO nvt_dev.organizations(id,name) VALUES (:id,'Test')"),
                     {"id": org},
                 )
                 connection.execute(
                     text("""
-                    INSERT INTO eke_dev.workspaces(id,organization_id,name) VALUES (:id,:org,'Test workspace')
+                    INSERT INTO nvt_dev.workspaces(id,organization_id,name) VALUES (:id,:org,'Test workspace')
                 """),
                     {"id": workspace, "org": org},
                 )
                 connection.execute(
                     text("""
-                    INSERT INTO eke_dev.users(id,organization_id,name,role,departments,projects)
+                    INSERT INTO nvt_dev.users(id,organization_id,name,role,departments,projects)
                     VALUES (:id,:org,'Admin','Organization Admin',ARRAY['finance'],ARRAY['atlas'])
                 """),
                     {"id": admin, "org": org},
                 )
                 connection.execute(
-                    text("UPDATE eke_dev.accounts SET user_id=:user WHERE email=:email"),
+                    text("UPDATE nvt_dev.accounts SET user_id=:user WHERE email=:email"),
                     {"user": admin, "email": emails[0]},
                 )
 
@@ -241,7 +241,7 @@ def test_authorized_library_version_chat_and_graph():
             with engine.begin() as connection:
                 connection.execute(
                     text("""
-                    INSERT INTO eke_dev.documents
+                    INSERT INTO nvt_dev.documents
                         (id, title, version, classification, organization_id, workspace_id,
                          owner_user_id, departments, projects)
                     VALUES (:id,'Unrelated document',1,'internal',:org,:workspace,:admin,
@@ -269,7 +269,7 @@ def test_authorized_library_version_chat_and_graph():
                 assert by_format.json()["total"] == count
             with engine.begin() as connection:
                 connection.execute(
-                    text("DELETE FROM eke_dev.documents WHERE id=:id"), {"id": unrelated_id}
+                    text("DELETE FROM nvt_dev.documents WHERE id=:id"), {"id": unrelated_id}
                 )
             permissions = {**metadata, "restricted_access": True, "granted_users": [admin]}
             permissions = {
@@ -293,27 +293,27 @@ def test_authorized_library_version_chat_and_graph():
             with engine.begin() as connection:
                 connection.execute(
                     text(
-                        "DELETE FROM eke_dev.document_chunks WHERE document_id IN (SELECT id FROM eke_dev.documents WHERE organization_id=:org)"
+                        "DELETE FROM nvt_dev.document_chunks WHERE document_id IN (SELECT id FROM nvt_dev.documents WHERE organization_id=:org)"
                     ),
                     {"org": org},
                 )
                 connection.execute(
-                    text("DELETE FROM eke_dev.documents WHERE organization_id=:org"), {"org": org}
+                    text("DELETE FROM nvt_dev.documents WHERE organization_id=:org"), {"org": org}
                 )
                 connection.execute(
-                    text("DELETE FROM eke_dev.audit_events WHERE organization_id=:org"),
+                    text("DELETE FROM nvt_dev.audit_events WHERE organization_id=:org"),
                     {"org": org},
                 )
                 connection.execute(
-                    text("DELETE FROM eke_dev.accounts WHERE email=ANY(:emails)"),
+                    text("DELETE FROM nvt_dev.accounts WHERE email=ANY(:emails)"),
                     {"emails": emails},
                 )
                 connection.execute(
-                    text("DELETE FROM eke_dev.users WHERE organization_id=:org"), {"org": org}
+                    text("DELETE FROM nvt_dev.users WHERE organization_id=:org"), {"org": org}
                 )
                 connection.execute(
-                    text("DELETE FROM eke_dev.workspaces WHERE organization_id=:org"), {"org": org}
+                    text("DELETE FROM nvt_dev.workspaces WHERE organization_id=:org"), {"org": org}
                 )
                 connection.execute(
-                    text("DELETE FROM eke_dev.organizations WHERE id=:org"), {"org": org}
+                    text("DELETE FROM nvt_dev.organizations WHERE id=:org"), {"org": org}
                 )

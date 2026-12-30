@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from eke_ops.modules.erp.core import DocStatus, ErpStateError, ErpValidationError
-from eke_ops.modules.erp.transactions.dto import ErpDocumentInput
-from eke_ops.modules.identity.policy import AuthorizationDenied, Principal
+from nvt_ops.modules.erp.core import DocStatus, ErpStateError, ErpValidationError
+from nvt_ops.modules.erp.transactions.dto import ErpDocumentInput
+from nvt_ops.modules.identity.policy import AuthorizationDenied, Principal
 
 ADMIN = Principal("admin", "org", "Organization Admin", frozenset(), frozenset())
 SALES = Principal("sales", "org", "Sales Manager", frozenset(), frozenset())

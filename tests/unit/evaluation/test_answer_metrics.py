@@ -1,7 +1,7 @@
 import pytest
 
-from eke_ops.modules.evaluation import EvaluationCaseSpec, score_case
-from eke_ops.modules.evaluation.answer_metrics import (
+from nvt_ops.modules.evaluation import EvaluationCaseSpec, score_case
+from nvt_ops.modules.evaluation.answer_metrics import (
     answer_f1,
     citations_valid,
     faithfulness,

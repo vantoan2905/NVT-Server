@@ -3,14 +3,14 @@ import json
 import httpx
 from fastapi.testclient import TestClient
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.core.config import Settings
-from eke_ops.infrastructure.auth.guard import authenticate
-from eke_ops.modules.ocr.extraction.source_blocks import MAX_BATCH_BYTES, prompt_batches, source_blocks
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.core.config import Settings
+from nvt_ops.infrastructure.auth.guard import authenticate
+from nvt_ops.modules.ocr.extraction.source_blocks import MAX_BATCH_BYTES, prompt_batches, source_blocks
 
 
-def application(**env: str) -> EkeApplication:
-    return EkeApplication(Settings(env={"DATABASE_URL": "sqlite://", **env}))
+def application(**env: str) -> NvtApplication:
+    return NvtApplication(Settings(env={"DATABASE_URL": "sqlite://", **env}))
 
 
 def test_extraction_authentication_and_disabled_service():
@@ -44,7 +44,7 @@ def test_extraction_validates_evidence_and_returns_utf16_offsets(monkeypatch):
 
     client_class = httpx.Client
     monkeypatch.setattr(
-        "eke_ops.modules.ocr.extraction.service.httpx.Client",
+        "nvt_ops.modules.ocr.extraction.service.httpx.Client",
         lambda **kwargs: client_class(transport=httpx.MockTransport(completion), **kwargs),
     )
     with TestClient(app) as client:
