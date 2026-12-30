@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.core.config import Settings
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.core.config import Settings
 
 
 def test_configured_frontend_origin_can_reach_protected_api():
@@ -12,7 +12,7 @@ def test_configured_frontend_origin_can_reach_protected_api():
         "Access-Control-Request-Method": "GET",
         "Access-Control-Request-Headers": "authorization",
     }
-    with TestClient(EkeApplication(config)) as client:
+    with TestClient(NvtApplication(config)) as client:
         preflight = client.options("/api/v1/documents", headers=headers)
         assert preflight.status_code == 200
         assert preflight.headers["access-control-allow-origin"] == origin

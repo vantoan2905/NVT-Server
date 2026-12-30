@@ -7,17 +7,17 @@ from itertools import count
 
 import pytest
 
-from eke_ops.modules.erp.accounting import GlEntry
-from eke_ops.modules.erp.core import ErpAccess, Voucher
-from eke_ops.modules.erp.masters import Item, Party, Warehouse
-from eke_ops.modules.erp.setup import Account, AccountBook, Company
-from eke_ops.modules.erp.setup.chart_template import STANDARD_CHART
-from eke_ops.modules.erp.stock import BinState, MovingAverage, StockChange, StockMove
-from eke_ops.modules.erp.transactions.doctypes import DocTypeRegistry
-from eke_ops.modules.erp.transactions.document_context import DocumentContext
-from eke_ops.modules.erp.transactions.dto import ErpDocumentInput
-from eke_ops.modules.erp.transactions.transaction_service import TransactionService
-from eke_ops.modules.identity.policy import Principal
+from nvt_ops.modules.erp.accounting import GlEntry
+from nvt_ops.modules.erp.core import ErpAccess, Voucher
+from nvt_ops.modules.erp.masters import Item, Party, Warehouse
+from nvt_ops.modules.erp.setup import Account, AccountBook, Company
+from nvt_ops.modules.erp.setup.chart_template import STANDARD_CHART
+from nvt_ops.modules.erp.stock import BinState, MovingAverage, StockChange, StockMove
+from nvt_ops.modules.erp.transactions.doctypes import DocTypeRegistry
+from nvt_ops.modules.erp.transactions.document_context import DocumentContext
+from nvt_ops.modules.erp.transactions.dto import ErpDocumentInput
+from nvt_ops.modules.erp.transactions.transaction_service import TransactionService
+from nvt_ops.modules.identity.policy import Principal
 
 TODAY = date(2026, 3, 1)
 ORG = "org"

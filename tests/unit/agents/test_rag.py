@@ -2,9 +2,9 @@ from unittest.mock import Mock
 
 from langchain_core.runnables import RunnableLambda
 
-from eke_ops.modules.agents.rag import ABSTAIN, build_rag_graph
-from eke_ops.modules.identity.policy import Principal
-from eke_ops.modules.retrieval.ports import SearchHit
+from nvt_ops.modules.agents.rag import ABSTAIN, build_rag_graph
+from nvt_ops.modules.identity.policy import Principal
+from nvt_ops.modules.retrieval.ports import SearchHit
 
 
 def principal():

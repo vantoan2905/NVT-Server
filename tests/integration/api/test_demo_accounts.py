@@ -13,17 +13,17 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.api.dependencies import get_ocr_service
-from eke_ops.core.config import Settings
-from eke_ops.modules.ocr.service import ImageRecognitionService
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.api.dependencies import get_ocr_service
+from nvt_ops.core.config import Settings
+from nvt_ops.modules.ocr.service import ImageRecognitionService
 
 
 @pytest.fixture
 def client(tmp_path):
-    database_url = os.getenv("EKE_TEST_DATABASE_URL")
+    database_url = os.getenv("NVT_TEST_DATABASE_URL")
     if not database_url:
-        pytest.skip("set EKE_TEST_DATABASE_URL to a migrated test database")
+        pytest.skip("set NVT_TEST_DATABASE_URL to a migrated test database")
     config = Settings(
         env={
             "DATABASE_URL": database_url,
@@ -34,7 +34,7 @@ def client(tmp_path):
             "JWT_SECRET_KEY": token_urlsafe(48),
         }
     )
-    app = EkeApplication(config)
+    app = NvtApplication(config)
     with TestClient(app) as test_client:
         yield test_client, app.state.services.engine
 
@@ -92,13 +92,13 @@ def test_registration_login_and_revocation(client):
         )
         with engine.connect() as connection:
             stored = connection.execute(
-                text("SELECT password_hash FROM eke_dev.accounts WHERE email = :email"),
+                text("SELECT password_hash FROM nvt_dev.accounts WHERE email = :email"),
                 {"email": email},
             ).scalar_one()
             assert password not in stored
             assert (
                 connection.execute(
-                    text("SELECT count(*) FROM eke_dev.account_sessions WHERE token_hash = :token"),
+                    text("SELECT count(*) FROM nvt_dev.account_sessions WHERE token_hash = :token"),
                     {"token": token},
                 ).scalar_one()
                 == 0
@@ -108,7 +108,7 @@ def test_registration_login_and_revocation(client):
     finally:
         with engine.begin() as connection:
             connection.execute(
-                text("DELETE FROM eke_dev.accounts WHERE email = :email"), {"email": email}
+                text("DELETE FROM nvt_dev.accounts WHERE email = :email"), {"email": email}
             )
 
 
@@ -161,28 +161,28 @@ def test_document_identity_is_server_assigned(client):
         )
         with engine.begin() as connection:
             connection.execute(
-                text("INSERT INTO eke_dev.organizations(id, name) VALUES (:id, 'Test')"),
+                text("INSERT INTO nvt_dev.organizations(id, name) VALUES (:id, 'Test')"),
                 {"id": org},
             )
             connection.execute(
                 text(
-                    "INSERT INTO eke_dev.users(id, organization_id, name, role) VALUES (:id, :org, 'Test', 'Employee')"
+                    "INSERT INTO nvt_dev.users(id, organization_id, name, role) VALUES (:id, :org, 'Test', 'Employee')"
                 ),
                 {"id": user, "org": org},
             )
             connection.execute(
                 text(
-                    "INSERT INTO eke_dev.workspaces(id, organization_id, name) VALUES (:id, :org, 'Test')"
+                    "INSERT INTO nvt_dev.workspaces(id, organization_id, name) VALUES (:id, :org, 'Test')"
                 ),
                 {"id": workspace, "org": org},
             )
             connection.execute(
-                text("""INSERT INTO eke_dev.documents(id, organization_id, workspace_id, title, version, owner_user_id, classification)
+                text("""INSERT INTO nvt_dev.documents(id, organization_id, workspace_id, title, version, owner_user_id, classification)
                 VALUES (:id, :org, :workspace, 'Test document', 1, :user, 'internal')"""),
                 {"id": document, "org": org, "workspace": workspace, "user": user},
             )
             connection.execute(
-                text("UPDATE eke_dev.accounts SET user_id = :user WHERE email = :email"),
+                text("UPDATE nvt_dev.accounts SET user_id = :user WHERE email = :email"),
                 {"user": user, "email": email},
             )
         token = api.post("/api/v1/auth/login", json={"email": email, "password": password}).json()[
@@ -201,20 +201,20 @@ def test_document_identity_is_server_assigned(client):
     finally:
         with engine.begin() as connection:
             connection.execute(
-                text("DELETE FROM eke_dev.audit_events WHERE user_id = :user"), {"user": user}
+                text("DELETE FROM nvt_dev.audit_events WHERE user_id = :user"), {"user": user}
             )
             connection.execute(
-                text("DELETE FROM eke_dev.accounts WHERE email = :email"), {"email": email}
+                text("DELETE FROM nvt_dev.accounts WHERE email = :email"), {"email": email}
             )
             connection.execute(
-                text("DELETE FROM eke_dev.documents WHERE id = :id"), {"id": document}
+                text("DELETE FROM nvt_dev.documents WHERE id = :id"), {"id": document}
             )
             connection.execute(
-                text("DELETE FROM eke_dev.workspaces WHERE id = :id"), {"id": workspace}
+                text("DELETE FROM nvt_dev.workspaces WHERE id = :id"), {"id": workspace}
             )
-            connection.execute(text("DELETE FROM eke_dev.users WHERE id = :id"), {"id": user})
+            connection.execute(text("DELETE FROM nvt_dev.users WHERE id = :id"), {"id": user})
             connection.execute(
-                text("DELETE FROM eke_dev.organizations WHERE id = :id"), {"id": org}
+                text("DELETE FROM nvt_dev.organizations WHERE id = :id"), {"id": org}
             )
 
 
@@ -272,7 +272,7 @@ def test_demo_password_reset_is_one_time_and_revokes_sessions(client, caplog):
     finally:
         with engine.begin() as connection:
             connection.execute(
-                text("DELETE FROM eke_dev.accounts WHERE email = :email"), {"email": email}
+                text("DELETE FROM nvt_dev.accounts WHERE email = :email"), {"email": email}
             )
 
 
@@ -315,7 +315,7 @@ def test_reset_link_expires_and_is_replaced_by_new_request(client, caplog):
         with engine.begin() as connection:
             connection.execute(
                 text(
-                    "UPDATE eke_dev.password_reset_tokens SET expires_at = now() - interval '1 second' WHERE token_hash = :token"
+                    "UPDATE nvt_dev.password_reset_tokens SET expires_at = now() - interval '1 second' WHERE token_hash = :token"
                 ),
                 {"token": hashlib.sha256(tokens[1].encode()).hexdigest()},
             )
@@ -328,7 +328,7 @@ def test_reset_link_expires_and_is_replaced_by_new_request(client, caplog):
     finally:
         with engine.begin() as connection:
             connection.execute(
-                text("DELETE FROM eke_dev.accounts WHERE email = :email"), {"email": email}
+                text("DELETE FROM nvt_dev.accounts WHERE email = :email"), {"email": email}
             )
 
 
@@ -366,7 +366,7 @@ def test_authenticated_account_can_submit_image_to_ocr(client):
     finally:
         with engine.begin() as connection:
             connection.execute(
-                text("DELETE FROM eke_dev.accounts WHERE email = :email"), {"email": email}
+                text("DELETE FROM nvt_dev.accounts WHERE email = :email"), {"email": email}
             )
 
 
@@ -400,18 +400,18 @@ def test_rag_only_uses_authorized_evidence(client):
         )
         with engine.begin() as connection:
             connection.execute(
-                text("INSERT INTO eke_dev.organizations(id, name) VALUES (:id, :name)"),
+                text("INSERT INTO nvt_dev.organizations(id, name) VALUES (:id, :name)"),
                 [{"id": org, "name": "Main"}, {"id": other, "name": "Other"}],
             )
             connection.execute(
                 text(
-                    "INSERT INTO eke_dev.users(id, organization_id, name, role, departments, projects) VALUES (:id, :org, 'User', 'Employee', ARRAY['engineering'], ARRAY['atlas'])"
+                    "INSERT INTO nvt_dev.users(id, organization_id, name, role, departments, projects) VALUES (:id, :org, 'User', 'Employee', ARRAY['engineering'], ARRAY['atlas'])"
                 ),
                 {"id": user, "org": org},
             )
             connection.execute(
                 text(
-                    "INSERT INTO eke_dev.workspaces(id, organization_id, name) VALUES (:id, :org, :name)"
+                    "INSERT INTO nvt_dev.workspaces(id, organization_id, name) VALUES (:id, :org, :name)"
                 ),
                 [
                     {"id": workspace, "org": org, "name": "Main"},
@@ -426,7 +426,7 @@ def test_rag_only_uses_authorized_evidence(client):
                 department = ["finance"] if kind == "finance" else ["engineering"]
                 classification = "secret" if kind == "secret" else "confidential"
                 connection.execute(
-                    text("""INSERT INTO eke_dev.documents(id, organization_id, workspace_id, title, version, owner_user_id, classification, departments, projects)
+                    text("""INSERT INTO nvt_dev.documents(id, organization_id, workspace_id, title, version, owner_user_id, classification, departments, projects)
                     VALUES (:id, :org, :workspace, :title, 1, :user, :classification, :departments, :projects)"""),
                     {
                         "id": doc,
@@ -441,12 +441,12 @@ def test_rag_only_uses_authorized_evidence(client):
                 )
                 connection.execute(
                     text(
-                        "INSERT INTO eke_dev.document_chunks(id, document_id, text) VALUES (:id, :doc, :text)"
+                        "INSERT INTO nvt_dev.document_chunks(id, document_id, text) VALUES (:id, :doc, :text)"
                     ),
                     {"id": chunks[kind], "doc": doc, "text": f"atlas {kind} sensitive evidence"},
                 )
             connection.execute(
-                text("UPDATE eke_dev.accounts SET user_id = :user WHERE email = :email"),
+                text("UPDATE nvt_dev.accounts SET user_id = :user WHERE email = :email"),
                 {"user": user, "email": email},
             )
         token = api.post("/api/v1/auth/login", json={"email": email, "password": password}).json()[
@@ -469,14 +469,14 @@ def test_rag_only_uses_authorized_evidence(client):
         assert "enough authorized evidence" in empty.json()["answer"]
         with engine.begin() as connection:
             connection.execute(
-                text("UPDATE eke_dev.users SET role = 'Unknown' WHERE id = :id"), {"id": user}
+                text("UPDATE nvt_dev.users SET role = 'Unknown' WHERE id = :id"), {"id": user}
             )
         denied = api.post("/api/v1/chat/ask", headers=headers, json={"question": "atlas"})
         assert denied.status_code == 403
         with engine.connect() as connection:
             reason = connection.execute(
                 text(
-                    "SELECT reason FROM eke_dev.audit_events WHERE user_id = :id AND resource_type = 'search' AND allowed = false ORDER BY id DESC LIMIT 1"
+                    "SELECT reason FROM nvt_dev.audit_events WHERE user_id = :id AND resource_type = 'search' AND allowed = false ORDER BY id DESC LIMIT 1"
                 ),
                 {"id": user},
             ).scalar_one()
@@ -484,26 +484,26 @@ def test_rag_only_uses_authorized_evidence(client):
     finally:
         with engine.begin() as connection:
             connection.execute(
-                text("DELETE FROM eke_dev.audit_events WHERE user_id = :user"), {"user": user}
+                text("DELETE FROM nvt_dev.audit_events WHERE user_id = :user"), {"user": user}
             )
             connection.execute(
-                text("DELETE FROM eke_dev.accounts WHERE email = :email"), {"email": email}
+                text("DELETE FROM nvt_dev.accounts WHERE email = :email"), {"email": email}
             )
             connection.execute(
-                text("DELETE FROM eke_dev.document_chunks WHERE id = ANY(:ids)"),
+                text("DELETE FROM nvt_dev.document_chunks WHERE id = ANY(:ids)"),
                 {"ids": list(chunks.values())},
             )
             connection.execute(
-                text("DELETE FROM eke_dev.documents WHERE id = ANY(:ids)"),
+                text("DELETE FROM nvt_dev.documents WHERE id = ANY(:ids)"),
                 {"ids": list(docs.values())},
             )
             connection.execute(
-                text("DELETE FROM eke_dev.workspaces WHERE id = ANY(:ids)"),
+                text("DELETE FROM nvt_dev.workspaces WHERE id = ANY(:ids)"),
                 {"ids": [workspace, other_workspace]},
             )
-            connection.execute(text("DELETE FROM eke_dev.users WHERE id = :id"), {"id": user})
+            connection.execute(text("DELETE FROM nvt_dev.users WHERE id = :id"), {"id": user})
             connection.execute(
-                text("DELETE FROM eke_dev.organizations WHERE id = ANY(:ids)"),
+                text("DELETE FROM nvt_dev.organizations WHERE id = ANY(:ids)"),
                 {"ids": [org, other]},
             )
 
@@ -513,9 +513,9 @@ def test_ocr_images_are_persisted_and_private(client):
 
     from PIL import Image
 
-    from eke_ops.api.dependencies import get_markdown_service
-    from eke_ops.modules.ocr.markdown import MarkdownResult
-    from eke_ops.modules.ocr.service import MarkdownService
+    from nvt_ops.api.dependencies import get_markdown_service
+    from nvt_ops.modules.ocr.markdown import MarkdownResult
+    from nvt_ops.modules.ocr.service import MarkdownService
 
     api, engine = client
     emails = [f"images-{uuid4()}@example.test" for _ in range(2)]
@@ -560,5 +560,5 @@ def test_ocr_images_are_persisted_and_private(client):
     finally:
         with engine.begin() as connection:
             connection.execute(
-                text("DELETE FROM eke_dev.accounts WHERE email = ANY(:emails)"), {"emails": emails}
+                text("DELETE FROM nvt_dev.accounts WHERE email = ANY(:emails)"), {"emails": emails}
             )

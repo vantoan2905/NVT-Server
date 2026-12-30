@@ -1,6 +1,6 @@
 """Search, chat and the agent give each demo user only evidence that user may read.
 
-Requires EKE_TEST_DATABASE_URL with the demo fixture loaded.
+Requires NVT_TEST_DATABASE_URL with the demo fixture loaded.
 """
 
 import os
@@ -11,9 +11,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.core.config import Settings
-from eke_ops.modules.experiments.readable_chunks import ReadableChunks
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.core.config import Settings
+from nvt_ops.modules.experiments.readable_chunks import ReadableChunks
 
 QUESTION = "When is the Atlas pilot release, and what is its approved budget?"
 EXPECTED = {
@@ -26,10 +26,10 @@ EXPECTED = {
 
 @pytest.fixture
 def clients():
-    database_url = os.getenv("EKE_TEST_DATABASE_URL")
+    database_url = os.getenv("NVT_TEST_DATABASE_URL")
     if not database_url:
-        pytest.skip("set EKE_TEST_DATABASE_URL to a migrated test database")
-    app = EkeApplication(
+        pytest.skip("set NVT_TEST_DATABASE_URL to a migrated test database")
+    app = NvtApplication(
         Settings(
             env={
                 "DATABASE_URL": database_url,
@@ -41,7 +41,7 @@ def clients():
     )
     engine = app.state.services.engine
     with engine.connect() as connection:
-        if not connection.execute(text("SELECT 1 FROM eke_dev.users WHERE id='user-eng'")).first():
+        if not connection.execute(text("SELECT 1 FROM nvt_dev.users WHERE id='user-eng'")).first():
             pytest.skip("load the demo fixture into the test database")
     suffix, password = uuid4().hex, token_urlsafe()
     emails = {user: f"{user}-{suffix}@example.test" for user in EXPECTED}
@@ -55,7 +55,7 @@ def clients():
                 )
                 with engine.begin() as connection:
                     connection.execute(
-                        text("UPDATE eke_dev.accounts SET user_id=:user WHERE email=:email"),
+                        text("UPDATE nvt_dev.accounts SET user_id=:user WHERE email=:email"),
                         {"user": user, "email": email},
                     )
                 token = client.post(
@@ -66,7 +66,7 @@ def clients():
         finally:
             with engine.begin() as connection:
                 connection.execute(
-                    text("DELETE FROM eke_dev.accounts WHERE email = ANY(:emails)"),
+                    text("DELETE FROM nvt_dev.accounts WHERE email = ANY(:emails)"),
                     {"emails": list(emails.values())},
                 )
 

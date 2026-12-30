@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from eke_ops.modules.evaluation import (
+from nvt_ops.modules.evaluation import (
     DatasetSnapshot,
     EvaluationCaseSpec,
     citation_precision,
@@ -14,7 +14,7 @@ from eke_ops.modules.evaluation import (
     summarize,
     validate_dataset,
 )
-from eke_ops.modules.identity.policy import Principal
+from nvt_ops.modules.identity.policy import Principal
 
 
 def case(relevant=("a",), cited=None, user="u1", case_id="c1"):

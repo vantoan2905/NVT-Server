@@ -1,7 +1,7 @@
 """Exercise Qdrant-backed dense and hybrid retrieval against the seeded demo data.
 
-Requires EKE_TEST_DATABASE_URL (migrated, with the demo fixture loaded) and
-EKE_TEST_QDRANT_URL. A uniquely prefixed collection is created and removed.
+Requires NVT_TEST_DATABASE_URL (migrated, with the demo fixture loaded) and
+NVT_TEST_QDRANT_URL. A uniquely prefixed collection is created and removed.
 """
 
 import os
@@ -13,21 +13,21 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.core.config import Settings
-from eke_ops.modules.retrieval.adapters.qdrant_index import point_id
-from eke_ops.modules.retrieval.ports import IndexedChunk, SearchRequest
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.core.config import Settings
+from nvt_ops.modules.retrieval.adapters.qdrant_index import point_id
+from nvt_ops.modules.retrieval.ports import IndexedChunk, SearchRequest
 
 QUESTION = "When is the Atlas pilot release, and what is its approved budget?"
 
 
 @pytest.fixture
 def services():
-    database_url = os.getenv("EKE_TEST_DATABASE_URL")
-    qdrant_url = os.getenv("EKE_TEST_QDRANT_URL")
+    database_url = os.getenv("NVT_TEST_DATABASE_URL")
+    qdrant_url = os.getenv("NVT_TEST_QDRANT_URL")
     if not database_url or not qdrant_url:
-        pytest.skip("set EKE_TEST_DATABASE_URL and EKE_TEST_QDRANT_URL")
-    app = EkeApplication(
+        pytest.skip("set NVT_TEST_DATABASE_URL and NVT_TEST_QDRANT_URL")
+    app = NvtApplication(
         Settings(
             env={
                 "DATABASE_URL": database_url,
@@ -43,7 +43,7 @@ def services():
     services = app.state.services
     with services.engine.connect() as connection:
         if not connection.execute(
-            text("SELECT 1 FROM eke_dev.documents WHERE id='doc-atlas-budget'")
+            text("SELECT 1 FROM nvt_dev.documents WHERE id='doc-atlas-budget'")
         ).first():
             pytest.skip("load the demo fixture into the test database")
     try:
@@ -117,20 +117,20 @@ def test_resync_is_idempotent_and_archiving_removes_points(services):
     assert svc.vector_index.count() == total
     with svc.engine.begin() as connection:
         connection.execute(
-            text("UPDATE eke_dev.documents SET archived=true WHERE id='doc-atlas-release'")
+            text("UPDATE nvt_dev.documents SET archived=true WHERE id='doc-atlas-release'")
         )
     try:
         assert svc.indexer.sync_document("doc-atlas-release") == 0
         assert svc.vector_index.count() == total - 2
         response = httpx.post(
-            f"{os.environ['EKE_TEST_QDRANT_URL']}/collections/{svc.vector_index.collection}/points",
+            f"{os.environ['NVT_TEST_QDRANT_URL']}/collections/{svc.vector_index.collection}/points",
             json={"ids": [point_id("chunk-atlas-release-1")]},
         )
         assert response.json()["result"] == []
     finally:
         with svc.engine.begin() as connection:
             connection.execute(
-                text("UPDATE eke_dev.documents SET archived=false WHERE id='doc-atlas-release'")
+                text("UPDATE nvt_dev.documents SET archived=false WHERE id='doc-atlas-release'")
             )
 
 
@@ -146,7 +146,7 @@ def test_search_api_selects_retrievers(services):
             )
             with svc.engine.begin() as connection:
                 connection.execute(
-                    text("UPDATE eke_dev.accounts SET user_id='user-cross' WHERE email=:email"),
+                    text("UPDATE nvt_dev.accounts SET user_id='user-cross' WHERE email=:email"),
                     {"email": email},
                 )
             token = client.post(
@@ -171,5 +171,5 @@ def test_search_api_selects_retrievers(services):
         finally:
             with svc.engine.begin() as connection:
                 connection.execute(
-                    text("DELETE FROM eke_dev.accounts WHERE email=:email"), {"email": email}
+                    text("DELETE FROM nvt_dev.accounts WHERE email=:email"), {"email": email}
                 )

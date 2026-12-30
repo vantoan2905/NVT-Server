@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from eke_ops.modules.erp.accounting import Journal
-from eke_ops.modules.erp.core import ErpValidationError
-from eke_ops.modules.erp.stock import BinState, MovingAverage
+from nvt_ops.modules.erp.accounting import Journal
+from nvt_ops.modules.erp.core import ErpValidationError
+from nvt_ops.modules.erp.stock import BinState, MovingAverage
 
 D = Decimal
 

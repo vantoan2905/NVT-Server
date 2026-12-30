@@ -6,13 +6,13 @@ import pytest
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableLambda
 
-from eke_ops.infrastructure.inference.openai_chat_model import OpenAIChatModel
-from eke_ops.modules.agents.rag import ABSTAIN, chat_model_generator
-from eke_ops.modules.chatbot.answer import ExtractiveAnswer
-from eke_ops.modules.chatbot.answer_model_unavailable import AnswerModelUnavailable
-from eke_ops.modules.chatbot.dto import AskRequest
-from eke_ops.modules.identity.policy import Principal
-from eke_ops.modules.retrieval.ports import SearchHit
+from nvt_ops.infrastructure.inference.openai_chat_model import OpenAIChatModel
+from nvt_ops.modules.agents.rag import ABSTAIN, chat_model_generator
+from nvt_ops.modules.chatbot.answer import ExtractiveAnswer
+from nvt_ops.modules.chatbot.answer_model_unavailable import AnswerModelUnavailable
+from nvt_ops.modules.chatbot.dto import AskRequest
+from nvt_ops.modules.identity.policy import Principal
+from nvt_ops.modules.retrieval.ports import SearchHit
 
 
 def test_openai_responses_request_and_authorized_citation(monkeypatch):

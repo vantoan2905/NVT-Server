@@ -1,13 +1,13 @@
-# EKE Ops backend
+# NVT Ops backend
 
-The backend is a Python 3.12 application with FastAPI and PostgreSQL. It includes JWT-based demo authentication, document authorization and local image OCR through EKE-Skd.
+The backend is a Python 3.12 application with FastAPI and PostgreSQL. It includes JWT-based demo authentication, document authorization and local image OCR through NVT-Skd.
 
 ## Application boundaries
 
 HTTP controllers translate requests and application errors. The service classes in
 `authentication`, `users`, `knowledge`, `chatbot` and `ocr` receive their dependencies
 through their constructors. The API connects them to SQLAlchemy, LangGraph and
-the OCR SDK in `src/eke_ops/api/dependencies.py`.
+the OCR SDK in `src/nvt_ops/api/dependencies.py`.
 
 Solid arrows show calls across the three layers. The dotted arrow shows where
 FastAPI gets the configured services.
@@ -45,10 +45,10 @@ flowchart TB
     chat --> graph
     graph --> search
     ocr --> sdk
-    repositories --> db[("PostgreSQL · EKE-Infra")]
+    repositories --> db[("PostgreSQL · NVT-Infra")]
     audit --> db
     search --> db
-    sdk --> engine["EKE-Skd → EKE-Core → Tesseract"]
+    sdk --> engine["NVT-Skd → NVT-Core → Tesseract"]
 ```
 
 For example, `DocumentService` opens a scoped `DocumentReader`, checks the shared
@@ -56,7 +56,7 @@ identity policy before reading chunks and records the decision through an inject
 audit function. A unit test can supply an in-memory reader and capture audit calls.
 HTTP tests can substitute a whole service through FastAPI dependency overrides.
 
-`EkeApplication` owns its database pool and lazy chat workflow. Pass an existing
+`NvtApplication` owns its database pool and lazy chat workflow. Pass an existing
 SQLAlchemy engine to its constructor to manage that engine's lifetime yourself.
 `ApplicationServices` creates the repositories and connects them to the controllers.
 Each class has its own Python file. Packages such as `authentication.dto`,
@@ -68,12 +68,12 @@ declarative field definitions.
 
 The current API is version 1, exposed under `/api/v1` (for example, `POST /api/v1/auth/login`, `GET /api/v1/documents`, and `GET /api/v1/health`). Swagger at `/docs` documents the versioned endpoints. Existing unversioned routes remain available for compatibility but are omitted from the OpenAPI schema. They have the same authentication and authorization rules as v1.
 
-Version-specific routes live in `src/eke_ops/api/v1/`. A future version can define its own router under `api/v2/` and be registered separately; no v2 API is available yet. Clients should use the versioned paths for new integrations.
+Version-specific routes live in `src/nvt_ops/api/v1/`. A future version can define its own router under `api/v2/` and be registered separately; no v2 API is available yet. Clients should use the versioned paths for new integrations.
 
 ### Route security
 
 The application checks the bearer session for every API route by default. Use
-`@public` from `eke_ops.infrastructure.auth.guard` on an endpoint that deliberately
+`@public` from `nvt_ops.infrastructure.auth.guard` on an endpoint that deliberately
 accepts unauthenticated requests, such as login or health.
 
 ```python
@@ -88,22 +88,22 @@ def public_example():
 ```
 
 The global dependency also applies organization-level route policies declared
-in `src/eke_ops/api/authorization.py` before calling controllers. Document
+in `src/nvt_ops/api/authorization.py` before calling controllers. Document
 services enforce resource-level permissions and audit access to individual
 documents and revisions. Account-only APIs such as OCR and session management
 require a valid session even when the account has no document membership.
 
 ## Run locally
 
-All backend and future agent environment settings belong in the single `EKE-Server/.env` file. The application resolves that file from the backend project root regardless of the working directory; environment variables still take precedence.
+All backend and future agent environment settings belong in the single `NVT-Server/.env` file. The application resolves that file from the backend project root regardless of the working directory; environment variables still take precedence.
 
-Create the database separately and make it accessible through `DATABASE_URL`. The `EKE-Skd`, `EKE-Core` and `EKE-Lib-local` sibling checkouts are required for dependency installation. Install Tesseract and the desired language data on the host, then from this directory:
+Create the database separately and make it accessible through `DATABASE_URL`. The `NVT-Skd`, `NVT-Core` and `NVT-Lib-local` sibling checkouts are required for dependency installation. Install Tesseract and the desired language data on the host, then from this directory:
 
 ```bash
 cp .env.example .env
 # Edit DATABASE_URL and JWT_SECRET_KEY for your environment.
 uv sync
-uv run eke-ops
+uv run nvt-ops
 ```
 
 The template leaves `DATABASE_URL`, `COMPOSE_DATABASE_URL` and `JWT_SECRET_KEY`
@@ -116,9 +116,9 @@ file with `chmod 600 .env`. Changing the signing key invalidates existing JWTs.
 Keep real credentials, personal details, private keys and reset links out of source
 control, logs and example files.
 
-The `eke-ops` command starts Uvicorn. For live reload, run
-`uv run --env-file .env uvicorn eke_ops.main:app --reload`.
-The local listener uses `UVICORN_HOST` and `UVICORN_PORT`, which the example file derives from `API_BIND_ADDRESS` and `API_PORT`. Compose publishes the same address and uses `API_CONTAINER_HOST` and `API_CONTAINER_PORT` inside Docker. With the example values, open http://127.0.0.1:8000/docs for the API documentation. Run tests with `uv run python -m pytest`. Set `EKE_TEST_DATABASE_URL` in the
+The `nvt-ops` command starts Uvicorn. For live reload, run
+`uv run --env-file .env uvicorn nvt_ops.main:app --reload`.
+The local listener uses `UVICORN_HOST` and `UVICORN_PORT`, which the example file derives from `API_BIND_ADDRESS` and `API_PORT`. Compose publishes the same address and uses `API_CONTAINER_HOST` and `API_CONTAINER_PORT` inside Docker. With the example values, open http://127.0.0.1:8000/docs for the API documentation. Run tests with `uv run python -m pytest`. Set `NVT_TEST_DATABASE_URL` in the
 process environment to run integration tests against a dedicated migrated
 PostgreSQL test database. The tests generate temporary credentials and operate
 on isolated test records.
@@ -131,20 +131,20 @@ Copy `.env.example` to `.env` and adjust the settings. From this directory, run:
 docker compose up -d --build
 ```
 
-Start the independent `EKE-Infra` service first and wait for its `migrate` service to complete successfully. This Compose file starts the API and ingestion worker and joins the existing `DATABASE_NETWORK_NAME` network created by EKE-Infra. Set the same network name in both projects, and ensure `COMPOSE_DATABASE_URL` matches the database credentials and name. `DATABASE_URL` is used by locally running Python processes. The root EKE-Ops Compose configuration coordinates startup automatically. To connect the frontend Compose project, give both projects the same `EKE_NETWORK_NAME`.
+Start the independent `NVT-Infra` service first and wait for its `migrate` service to complete successfully. This Compose file starts the API and ingestion worker and joins the existing `DATABASE_NETWORK_NAME` network created by NVT-Infra. Set the same network name in both projects, and ensure `COMPOSE_DATABASE_URL` matches the database credentials and name. `DATABASE_URL` is used by locally running Python processes. The root NVT-Ops Compose configuration coordinates startup automatically. To connect the frontend Compose project, give both projects the same `NVT_NETWORK_NAME`.
 
 ## Build and run independently
 
-Build the image from the EKE-Ops workspace root (the OCR SDK and local library are included as sibling build inputs):
+Build the image from the NVT-Ops workspace root (the OCR SDK and local library are included as sibling build inputs):
 
 ```bash
-docker build -f EKE-Server/Dockerfile -t eke-ops-api .
+docker build -f NVT-Server/Dockerfile -t nvt-ops-api .
 ```
 
-Prepare a deployment-specific environment file with a `DATABASE_URL` reachable **from the container**, a private `JWT_SECRET_KEY`, and any other settings from `.env.example`. Apply migrations using EKE-Infra before starting or updating the API:
+Prepare a deployment-specific environment file with a `DATABASE_URL` reachable **from the container**, a private `JWT_SECRET_KEY`, and any other settings from `.env.example`. Apply migrations using NVT-Infra before starting or updating the API:
 
 ```bash
-docker run -d --name eke-ops-api --env-file /path/to/backend.env -p 8000:8000 eke-ops-api
+docker run -d --name nvt-ops-api --env-file /path/to/backend.env -p 8000:8000 nvt-ops-api
 ```
 
 The external PostgreSQL service and the container must be able to reach each other. A database URL containing `localhost` points to the container itself, not the host. Configure container networking and the database host accordingly.
@@ -170,26 +170,26 @@ outside this implementation.
 
 ## Backend modules
 
-The backend is a modular monolith. Active features live under `src/eke_ops/modules/`: `authentication` handles demo account sessions, `users` resolves document identities, and `knowledge` handles authorized document access. Each implemented feature separates HTTP controllers, application services and ORM repositories where applicable. DTOs form the request, response and service boundaries; shared database mappings and authentication guards remain under `infrastructure`. Agent evaluation placeholders live under `evals/agents/`. API version routers compose module controllers. `chatbot` exposes the authorized RAG endpoint.
+The backend is a modular monolith. Active features live under `src/nvt_ops/modules/`: `authentication` handles demo account sessions, `users` resolves document identities, and `knowledge` handles authorized document access. Each implemented feature separates HTTP controllers, application services and ORM repositories where applicable. DTOs form the request, response and service boundaries; shared database mappings and authentication guards remain under `infrastructure`. Agent evaluation placeholders live under `evals/agents/`. API version routers compose module controllers. `chatbot` exposes the authorized RAG endpoint.
 
 ## Authenticated document workflows
 
-Apply the EKE-Infra migrations through `0011` before using the library. The API accepts uploads and records durable ingestion jobs in PostgreSQL. The worker claims jobs, reuses OCR artifacts when available, runs optional SLM field extraction, and moves the version to review. A writer publishes the reviewed version. The database holds originals, extracted images, raw Markdown, reviewed content, fields and source locations.
+Apply the NVT-Infra migrations through `0011` before using the library. The API accepts uploads and records durable ingestion jobs in PostgreSQL. The worker claims jobs, reuses OCR artifacts when available, runs optional SLM field extraction, and moves the version to review. A writer publishes the reviewed version. The database holds originals, extracted images, raw Markdown, reviewed content, fields and source locations.
 
 For local development launch the worker in a separate terminal with the same settings as the API:
 
 ```bash
-uv run python -m eke_ops.worker
+uv run python -m nvt_ops.worker
 ```
 
 The worker uses PostgreSQL row locks, leases, `LISTEN/NOTIFY` and polling for recovery. Failed jobs can be retried from the document details view. The Compose worker uses the same OCR GPU and optional SLM overrides as the API.
 
 ### Development memberships
 
-Knowledge endpoints require an active JWT account linked to a document identity. Register a development account using the UI and apply the synthetic fixture in EKE-Infra. Link the first fixture administrator using a trusted local database administrator connection. Replace the example email with the registered account's normalized email:
+Knowledge endpoints require an active JWT account linked to a document identity. Register a development account using the UI and apply the synthetic fixture in NVT-Infra. Link the first fixture administrator using a trusted local database administrator connection. Replace the example email with the registered account's normalized email:
 
 ```sql
-UPDATE eke_dev.accounts
+UPDATE nvt_dev.accounts
 SET user_id = 'user-admin'
 WHERE email = 'admin@example.test' AND user_id IS NULL;
 ```
@@ -221,7 +221,7 @@ Set `OCR_SLM_BASE_URL` and `OCR_SLM_MODEL` to enable local generated answers and
 
 ## Image OCR
 
-Authenticated clients can send a PNG, JPEG or WebP image (maximum 25 MB) as multipart field `file` to `POST /api/v1/ocr/recognize`. The response contains recognized text, regions and provider metadata. The uploaded image is temporarily stored on the server and removed after processing. This HTTP endpoint accepts images only. Set `OCR_LANGUAGE` to the Tesseract language codes installed on the host, such as `eng` or `eng+vie`; the container includes English and Vietnamese language data. Tesseract is required separately for local development. The Docker build uses the workspace root as context because `EKE-Skd`, `EKE-Core` and `EKE-Lib-local` are local dependencies.
+Authenticated clients can send a PNG, JPEG or WebP image (maximum 25 MB) as multipart field `file` to `POST /api/v1/ocr/recognize`. The response contains recognized text, regions and provider metadata. The uploaded image is temporarily stored on the server and removed after processing. This HTTP endpoint accepts images only. Set `OCR_LANGUAGE` to the Tesseract language codes installed on the host, such as `eng` or `eng+vie`; the container includes English and Vietnamese language data. Tesseract is required separately for local development. The Docker build uses the workspace root as context because `NVT-Skd`, `NVT-Core` and `NVT-Lib-local` are local dependencies.
 
 ## OCR to Markdown
 
@@ -239,7 +239,7 @@ Authenticated clients can send a PNG, JPEG or WebP image (maximum 25 MB) as mult
 ```
 
 The example uses the default mock engine. `GET /api/v1/ocr/modes` reads the Core
-catalog through EKE-Skd. It returns a `count` of registered modes and a `modes`
+catalog through NVT-Skd. It returns a `count` of registered modes and a `modes`
 list with each provider name, device, supported file types, and dependency
 installation status. Installation status does not check model files or GPU
 runtime health. For each upload pass an optional `engine` query parameter.
@@ -252,38 +252,38 @@ Without it, the server uses `OCR_MARKDOWN_ENGINE`.
 | `tesseract` | Images | Tesseract executable and language data |
 | `paddleocr` | Images | Optional PaddleOCR runtime and models |
 
-Each provider returns the shared Markdown view through EKE-Skd. The Markdown
+Each provider returns the shared Markdown view through NVT-Skd. The Markdown
 endpoint always supplies `markdown`, `engine`, `pages`, and `is_mock`.
 The image recognition endpoint also includes `markdown` alongside text and
 regions. Enable PaddleOCR with `uv sync --locked --extra paddle` or set
 `OCR_ENABLE_PADDLE=1` in the backend Docker build environment.
 
 For local Python, install the GPU extra with `uv sync --locked --extra gpu`,
-then run `uv run --extra gpu --env-file .env eke-ops`. Point `MINERU_HOME` at
+then run `uv run --extra gpu --env-file .env nvt-ops`. Point `MINERU_HOME` at
 your existing model cache or let MinerU download models on first use.
 
-For Docker, run the following from EKE-Server with the database network running:
+For Docker, run the following from NVT-Server with the database network running:
 
 ```bash
 docker compose -f compose.yaml -f compose.gpu.yaml up -d --build api
 ```
 
-From the EKE-Ops root, use `docker compose -f compose.yaml -f EKE-Server/compose.gpu.yaml up -d --build`.
+From the NVT-Ops root, use `docker compose -f compose.yaml -f NVT-Server/compose.gpu.yaml up -d --build`.
 The override requests NVIDIA GPU access, installs the CUDA dependencies and selects
 the MinerU engine. The named volume retains downloaded models across restarts.
 
 ### Extracted images
 
 MinerU and Marker return raster images alongside the document Markdown. The API
-stores them with the signed-in account in the EKE-Infra PostgreSQL volume.
+stores them with the signed-in account in the NVT-Infra PostgreSQL volume.
 `image_urls` maps Markdown image references to authenticated
 `GET /api/v1/ocr/images/{image_id}` paths. The Markdown source is returned
 unchanged from the OCR result. Requests for another account's images return 404.
 
-The EKE-Infra migration `0008_ocr_images` creates the image table. The root Compose
+The NVT-Infra migration `0008_ocr_images` creates the image table. The root Compose
 stack runs the migration service before starting the API. When running the API
 and Vite on the host, apply the migration to their database first. From the
-EKE-Ops root with the Infra database running, use:
+NVT-Ops root with the Infra database running, use:
 
 ```bash
 docker compose run --rm migrate
@@ -297,16 +297,16 @@ OpenAI-compatible chat completion server. It divides longer Markdown into
 bounded batches, asks the model for structured document fields and verifies
 each value and its evidence against the referenced Markdown block.
 
-For example, from the EKE-Ops root, start MinerU OCR and the CPU-based
+For example, from the NVT-Ops root, start MinerU OCR and the CPU-based
 Qwen3-1.7B extraction service together:
 
 ```bash
-docker compose -f compose.yaml -f EKE-Server/compose.gpu.yaml -f EKE-Server/compose.slm.yaml up -d --build
+docker compose -f compose.yaml -f NVT-Server/compose.gpu.yaml -f NVT-Server/compose.slm.yaml up -d --build
 ```
 
 The SLM override downloads the official Qwen3-1.7B GGUF model into a named
 volume. The first start requires network access. For host development, start
-only the SLM service with `docker compose -f compose.yaml -f EKE-Server/compose.slm.yaml up -d slm`
+only the SLM service with `docker compose -f compose.yaml -f NVT-Server/compose.slm.yaml up -d slm`
 and set `OCR_SLM_BASE_URL=http://127.0.0.1:8081/v1` in the backend environment.
 The API inside Compose reaches it at `http://slm:8080/v1`. The loopback binding
 allows local development clients to use the model service.
@@ -390,12 +390,12 @@ sync leaves the same points. If a sync fails, the API logs a warning and the
 index can be rebuilt:
 
 ```bash
-uv run eke-ops-index                    # recreate the collection from PostgreSQL
-uv run eke-ops-index -o org-northstar   # resync one organization
+uv run nvt-ops-index                    # recreate the collection from PostgreSQL
+uv run nvt-ops-index -o org-northstar   # resync one organization
 ```
 
-Each embedding model has its own collection (`eke_chunks_<model>`), so vectors
-from different models never mix. Run `eke-ops-index` after loading the demo
+Each embedding model has its own collection (`nvt_chunks_<model>`), so vectors
+from different models never mix. Run `nvt-ops-index` after loading the demo
 fixture, which writes chunks directly to PostgreSQL.
 
 **Embeddings.** Set `EMBEDDING_PROVIDER`:
@@ -411,9 +411,9 @@ fixture, which writes chunks directly to PostgreSQL.
 Dense search always finds nearest neighbours, even for questions the corpus
 cannot answer. `DENSE_MIN_SCORE` sets a cosine floor so those questions can
 abstain. An experiment configuration can override it with `dense_min_score`.
-The right floor depends on the model, so tune it with `eke-ops-eval`.
+The right floor depends on the model, so tune it with `nvt-ops-eval`.
 
-To run Qdrant locally, start the stack with the `EKE-Infra/compose.qdrant.yaml`
+To run Qdrant locally, start the stack with the `NVT-Infra/compose.qdrant.yaml`
 overlay. It runs Qdrant, builds the API with fastembed, caches models in a
 volume and sets `QDRANT_URL` for the API and worker.
 
@@ -491,13 +491,13 @@ the run summary.
 
 ### Run the demo experiment
 
-Load the fixture with `EKE-Infra/mock_data/seed.py`, then run every
+Load the fixture with `NVT-Infra/mock_data/seed.py`, then run every
 configuration of `experiment-atlas-demo`:
 
 ```bash
-uv run eke-ops-eval                     # all configurations
-uv run eke-ops-eval -c config-keyword   # one configuration
-uv run eke-ops-eval --json              # runs and per-case results as JSON
+uv run nvt-ops-eval                     # all configurations
+uv run nvt-ops-eval -c config-keyword   # one configuration
+uv run nvt-ops-eval --json              # runs and per-case results as JSON
 ```
 
 The command stores each run and prints a comparison table. It exits with
@@ -529,14 +529,14 @@ runs are audited.
 
 Without `background`, a run executes in the request. With `"background": true`
 the API stores the run as `queued` and returns it at once; the worker
-(`eke-ops-worker`) claims it and executes it. Follow progress by polling
+(`nvt-ops-worker`) claims it and executes it. Follow progress by polling
 `GET /runs/{id}` or with the `events` stream. Results contain chunk IDs and
 metrics, not document text.
 
 ### Background runs
 
 The queue is the `experiment_runs` table itself, so no Redis is needed. Queuing
-a run sends a PostgreSQL `NOTIFY` on `eke_experiment_runs`, and the worker also
+a run sends a PostgreSQL `NOTIFY` on `nvt_experiment_runs`, and the worker also
 polls. A worker claims one run with `FOR UPDATE SKIP LOCKED`, so several workers
 never take the same run. Claiming increments `attempts` and sets a 30-minute
 lease. A run whose worker died stays `running` until the lease expires, then
@@ -550,12 +550,12 @@ sets the worker's `OPENAI_API_KEY` to empty, so configurations that need OpenAI
 fail there with `answer_model_unavailable` unless you set it.
 
 The integration test in `tests/integration/experiments` runs the seeded
-experiment through the API. It needs `EKE_TEST_DATABASE_URL` pointing to a
+experiment through the API. It needs `NVT_TEST_DATABASE_URL` pointing to a
 migrated database loaded with the demo fixture.
 
 ## Traces and observability
 
-Every search, chat and agent request records a trace in `eke_dev.traces`,
+Every search, chat and agent request records a trace in `nvt_dev.traces`,
 including denied and failed requests. A trace stores the question, the
 retriever and answer mode, latency, model input and output tokens, retrieved and
 cited chunk IDs, and the agent's steps. It never stores document text. A trace

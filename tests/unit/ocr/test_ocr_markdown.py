@@ -1,16 +1,16 @@
 from unittest.mock import Mock
 
 import pytest
-from eke_ocr_local.models.markdown_location import MarkdownLocation
-from eke_sdk import OCRMode, OCRModeCatalog, OCRResult, ProviderUnavailableError
+from nvt_ocr_local.models.markdown_location import MarkdownLocation
+from nvt_sdk import OCRMode, OCRModeCatalog, OCRResult, ProviderUnavailableError
 from fastapi.testclient import TestClient
 
-from eke_ops.api.app import app
-from eke_ops.api.dependencies import get_markdown_service
-from eke_ops.infrastructure.auth.guard import authenticate
-from eke_ops.modules.ocr import service
-from eke_ops.modules.ocr.markdown import MockMarkdownEngine
-from eke_ops.modules.ocr.markdown.sdk_engine import SDKMarkdownEngine
+from nvt_ops.api.app import app
+from nvt_ops.api.dependencies import get_markdown_service
+from nvt_ops.infrastructure.auth.guard import authenticate
+from nvt_ops.modules.ocr import service
+from nvt_ops.modules.ocr.markdown import MockMarkdownEngine
+from nvt_ops.modules.ocr.markdown.sdk_engine import SDKMarkdownEngine
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"image-data"
 
@@ -115,7 +115,7 @@ def test_explicit_mode_uses_shared_markdown_result(
         engine, metadata={"pages": pages}, markdown="# Recognized",
         source_locations=(location,) if engine == "mineru" else (),
     )
-    monkeypatch.setattr("eke_ops.modules.ocr.markdown.sdk_engine.OCR", mock)
+    monkeypatch.setattr("nvt_ops.modules.ocr.markdown.sdk_engine.OCR", mock)
     service.get_markdown_engine.cache_clear()
     try:
         response = client.post(
@@ -161,7 +161,7 @@ def test_explicit_mode_rejects_unknown_and_incompatible_inputs(client):
 
 def test_modes_are_discovered_through_the_sdk(client, monkeypatch):
     catalog = OCRModeCatalog((OCRMode("custom", file_types=("pdf",)),))
-    monkeypatch.setattr("eke_ops.modules.ocr.controller.get_ocr_modes", lambda: catalog)
+    monkeypatch.setattr("nvt_ops.modules.ocr.controller.get_ocr_modes", lambda: catalog)
     response = client.get("/api/v1/ocr/modes")
     assert response.status_code == 200
     assert response.json() == {

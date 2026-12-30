@@ -1,7 +1,7 @@
 """Run the selling and buying cycles through the ERP API against a test database.
 
-Requires EKE_TEST_DATABASE_URL pointing at a migrated database loaded with
-EKE-Infra/mock_data/seed.py.
+Requires NVT_TEST_DATABASE_URL pointing at a migrated database loaded with
+NVT-Infra/mock_data/seed.py.
 """
 
 import os
@@ -13,18 +13,18 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.core.config import Settings
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.core.config import Settings
 
 D = Decimal
 
 
 @pytest.fixture
 def api():
-    database_url = os.getenv("EKE_TEST_DATABASE_URL")
+    database_url = os.getenv("NVT_TEST_DATABASE_URL")
     if not database_url:
-        pytest.skip("set EKE_TEST_DATABASE_URL to a migrated test database")
-    app = EkeApplication(
+        pytest.skip("set NVT_TEST_DATABASE_URL to a migrated test database")
+    app = NvtApplication(
         Settings(
             env={
                 "DATABASE_URL": database_url,
@@ -47,7 +47,7 @@ def api():
                 )
                 with engine.begin() as connection:
                     connection.execute(
-                        text("UPDATE eke_dev.accounts SET user_id=:user WHERE email=:email"),
+                        text("UPDATE nvt_dev.accounts SET user_id=:user WHERE email=:email"),
                         {"user": user, "email": email},
                     )
                 token = client.post(
@@ -58,24 +58,24 @@ def api():
         finally:
             with engine.begin() as connection:
                 # Ledgers and lines go with their documents; masters stay referenced until then.
-                companies = "SELECT id FROM eke_dev.erp_companies WHERE name LIKE :name"
+                companies = "SELECT id FROM nvt_dev.erp_companies WHERE name LIKE :name"
                 documents = (
-                    f"SELECT id FROM eke_dev.erp_documents WHERE company_id IN ({companies})"
+                    f"SELECT id FROM nvt_dev.erp_documents WHERE company_id IN ({companies})"
                 )
                 for statement in (
-                    f"DELETE FROM eke_dev.erp_document_lines WHERE document_id IN ({documents})",
-                    f"UPDATE eke_dev.erp_documents SET amended_from = NULL WHERE id IN ({documents})",
-                    f"DELETE FROM eke_dev.erp_documents WHERE id IN ({documents})",
-                    "DELETE FROM eke_dev.erp_companies WHERE name LIKE :name",
+                    f"DELETE FROM nvt_dev.erp_document_lines WHERE document_id IN ({documents})",
+                    f"UPDATE nvt_dev.erp_documents SET amended_from = NULL WHERE id IN ({documents})",
+                    f"DELETE FROM nvt_dev.erp_documents WHERE id IN ({documents})",
+                    "DELETE FROM nvt_dev.erp_companies WHERE name LIKE :name",
                 ):
                     connection.execute(text(statement), {"name": f"%{suffix}"})
                 for table, column in (("erp_items", "code"), ("erp_parties", "name")):
                     connection.execute(
-                        text(f"DELETE FROM eke_dev.{table} WHERE {column} LIKE :name"),
+                        text(f"DELETE FROM nvt_dev.{table} WHERE {column} LIKE :name"),
                         {"name": f"%{suffix}"},
                     )
                 connection.execute(
-                    text("DELETE FROM eke_dev.accounts WHERE email = ANY(:emails)"),
+                    text("DELETE FROM nvt_dev.accounts WHERE email = ANY(:emails)"),
                     {"emails": list(emails.values())},
                 )
 

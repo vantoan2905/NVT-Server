@@ -1,7 +1,7 @@
 """Run the seeded Atlas experiment through the HTTP API against a test database.
 
-Requires EKE_TEST_DATABASE_URL pointing at a migrated database loaded with
-EKE-Infra/mock_data/seed.py.
+Requires NVT_TEST_DATABASE_URL pointing at a migrated database loaded with
+NVT-Infra/mock_data/seed.py.
 """
 
 import os
@@ -12,18 +12,18 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.core.config import Settings
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.core.config import Settings
 
 DATASET = "dataset-atlas-access"
 
 
 @pytest.fixture
 def api():
-    database_url = os.getenv("EKE_TEST_DATABASE_URL")
+    database_url = os.getenv("NVT_TEST_DATABASE_URL")
     if not database_url:
-        pytest.skip("set EKE_TEST_DATABASE_URL to a migrated test database")
-    app = EkeApplication(
+        pytest.skip("set NVT_TEST_DATABASE_URL to a migrated test database")
+    app = NvtApplication(
         Settings(
             env={
                 "DATABASE_URL": database_url,
@@ -36,7 +36,7 @@ def api():
     engine = app.state.services.engine
     with engine.connect() as connection:
         if not connection.execute(
-            text("SELECT 1 FROM eke_dev.evaluation_datasets WHERE id=:id"), {"id": DATASET}
+            text("SELECT 1 FROM nvt_dev.evaluation_datasets WHERE id=:id"), {"id": DATASET}
         ).first():
             pytest.skip("load the demo fixture into the test database")
     suffix = uuid4().hex
@@ -56,7 +56,7 @@ def api():
                 )
                 with engine.begin() as connection:
                     connection.execute(
-                        text("UPDATE eke_dev.accounts SET user_id=:user WHERE email=:email"),
+                        text("UPDATE nvt_dev.accounts SET user_id=:user WHERE email=:email"),
                         {"user": user, "email": email},
                     )
                 login = client.post(
@@ -68,34 +68,34 @@ def api():
             with engine.begin() as connection:
                 params = {"ids": created}
                 connection.execute(
-                    text("DELETE FROM eke_dev.traces WHERE user_id = ANY(:users)"),
+                    text("DELETE FROM nvt_dev.traces WHERE user_id = ANY(:users)"),
                     {"users": list(emails)},
                 )
                 connection.execute(
                     text(
-                        "DELETE FROM eke_dev.audit_events WHERE resource_id = ANY(:ids) "
-                        "OR resource_id IN (SELECT id FROM eke_dev.experiment_runs "
+                        "DELETE FROM nvt_dev.audit_events WHERE resource_id = ANY(:ids) "
+                        "OR resource_id IN (SELECT id FROM nvt_dev.experiment_runs "
                         "WHERE experiment_id = ANY(:ids))"
                     ),
                     params,
                 )
                 connection.execute(
                     text(
-                        "DELETE FROM eke_dev.experiment_results WHERE run_id IN "
-                        "(SELECT id FROM eke_dev.experiment_runs WHERE experiment_id = ANY(:ids))"
+                        "DELETE FROM nvt_dev.experiment_results WHERE run_id IN "
+                        "(SELECT id FROM nvt_dev.experiment_runs WHERE experiment_id = ANY(:ids))"
                     ),
                     params,
                 )
                 for table in ("experiment_runs", "experiment_configurations"):
                     connection.execute(
-                        text(f"DELETE FROM eke_dev.{table} WHERE experiment_id = ANY(:ids)"),
+                        text(f"DELETE FROM nvt_dev.{table} WHERE experiment_id = ANY(:ids)"),
                         params,
                     )
                 connection.execute(
-                    text("DELETE FROM eke_dev.experiments WHERE id = ANY(:ids)"), params
+                    text("DELETE FROM nvt_dev.experiments WHERE id = ANY(:ids)"), params
                 )
                 connection.execute(
-                    text("DELETE FROM eke_dev.accounts WHERE email = ANY(:emails)"),
+                    text("DELETE FROM nvt_dev.accounts WHERE email = ANY(:emails)"),
                     {"emails": list(emails.values())},
                 )
 

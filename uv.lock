@@ -1292,23 +1292,23 @@ wheels = [
 ]
 
 [[package]]
-name = "eke-ocr-core"
+name = "nvt-ocr-core"
 version = "0.1.0"
-source = { editable = "../EKE-Core" }
+source = { editable = "../NVT-Core" }
 dependencies = [
-    { name = "eke-ocr-local" },
+    { name = "nvt-ocr-local" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "eke-ocr-local", editable = "../EKE-Lib-local" }]
+requires-dist = [{ name = "nvt-ocr-local", editable = "../NVT-Lib-local" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8,<10" }]
 
 [[package]]
-name = "eke-ocr-local"
+name = "nvt-ocr-local"
 version = "0.1.0"
-source = { editable = "../EKE-Lib-local" }
+source = { editable = "../NVT-Lib-local" }
 dependencies = [
     { name = "marker-pdf" },
 ]
@@ -1331,17 +1331,17 @@ requires-dist = [
     { name = "paddleocr", marker = "extra == 'paddle'", specifier = ">=3,<4" },
     { name = "paddlepaddle", marker = "extra == 'paddle'", specifier = ">=3,<4" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8,<10" },
-    { name = "torch", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'mineru-gpu'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "eke-ocr-local", extra = "mineru-gpu" } },
-    { name = "torchvision", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'mineru-gpu'", specifier = "==0.26.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "eke-ocr-local", extra = "mineru-gpu" } },
+    { name = "torch", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'mineru-gpu'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "nvt-ocr-local", extra = "mineru-gpu" } },
+    { name = "torchvision", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'mineru-gpu'", specifier = "==0.26.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "nvt-ocr-local", extra = "mineru-gpu" } },
 ]
 provides-extras = ["mineru-gpu", "paddle", "test"]
 
 [[package]]
-name = "eke-ops"
+name = "nvt-ops"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "eke-sdk" },
+    { name = "nvt-sdk" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "langchain" },
@@ -1361,10 +1361,10 @@ embeddings = [
     { name = "fastembed" },
 ]
 gpu = [
-    { name = "eke-ocr-local", extra = ["mineru-gpu"] },
+    { name = "nvt-ocr-local", extra = ["mineru-gpu"] },
 ]
 paddle = [
-    { name = "eke-ocr-local", extra = ["paddle"] },
+    { name = "nvt-ocr-local", extra = ["paddle"] },
 ]
 
 [package.dev-dependencies]
@@ -1377,9 +1377,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "eke-ocr-local", extras = ["mineru-gpu"], marker = "extra == 'gpu'", editable = "../EKE-Lib-local" },
-    { name = "eke-ocr-local", extras = ["paddle"], marker = "extra == 'paddle'", editable = "../EKE-Lib-local" },
-    { name = "eke-sdk", editable = "../EKE-Skd" },
+    { name = "nvt-ocr-local", extras = ["mineru-gpu"], marker = "extra == 'gpu'", editable = "../NVT-Lib-local" },
+    { name = "nvt-ocr-local", extras = ["paddle"], marker = "extra == 'paddle'", editable = "../NVT-Lib-local" },
+    { name = "nvt-sdk", editable = "../NVT-Skd" },
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "fastembed", marker = "extra == 'embeddings'", specifier = ">=0.7,<1" },
     { name = "httpx", specifier = ">=0.28,<1" },
@@ -1405,15 +1405,15 @@ dev = [
 ]
 
 [[package]]
-name = "eke-sdk"
+name = "nvt-sdk"
 version = "0.1.0"
-source = { editable = "../EKE-Skd" }
+source = { editable = "../NVT-Skd" }
 dependencies = [
-    { name = "eke-ocr-core" },
+    { name = "nvt-ocr-core" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "eke-ocr-core", editable = "../EKE-Core" }]
+requires-dist = [{ name = "nvt-ocr-core", editable = "../NVT-Core" }]
 
 [package.metadata.requires-dev]
 dev = [

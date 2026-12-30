@@ -3,14 +3,14 @@ from unittest.mock import Mock
 import pytest
 from fastapi.testclient import TestClient
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.api.dependencies import get_experiment_service, get_identity_service
-from eke_ops.core.config import Settings
-from eke_ops.modules.experiments import ExperimentNotFound
-from eke_ops.modules.experiments.run_record import RunRecord
-from eke_ops.modules.identity.dto import AuthenticatedAccount
-from eke_ops.modules.identity.policy import Principal
-from eke_ops.modules.users.service import IdentityService
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.api.dependencies import get_experiment_service, get_identity_service
+from nvt_ops.core.config import Settings
+from nvt_ops.modules.experiments import ExperimentNotFound
+from nvt_ops.modules.experiments.run_record import RunRecord
+from nvt_ops.modules.identity.dto import AuthenticatedAccount
+from nvt_ops.modules.identity.policy import Principal
+from nvt_ops.modules.users.service import IdentityService
 
 EVALUATOR = Principal("eval", "org", "Evaluator", frozenset(), frozenset())
 EMPLOYEE = Principal("emp", "org", "Employee", frozenset(), frozenset())
@@ -18,7 +18,7 @@ EMPLOYEE = Principal("emp", "org", "Employee", frozenset(), frozenset())
 
 @pytest.fixture
 def api():
-    app = EkeApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
+    app = NvtApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
     account = AuthenticatedAccount("account", "user@example.test", "User", "user")
     app.state.services.guard.verify = Mock(return_value=(account, "token-hash"))
     identity = Mock(spec=IdentityService)

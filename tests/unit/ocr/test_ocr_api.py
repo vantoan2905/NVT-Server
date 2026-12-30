@@ -2,10 +2,10 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from eke_ops.api.app import app
-from eke_ops.api.dependencies import get_ocr_service
-from eke_ops.infrastructure.auth.guard import authenticate
-from eke_ops.modules.ocr.service import ImageRecognitionService, RecognitionUnavailable
+from nvt_ops.api.app import app
+from nvt_ops.api.dependencies import get_ocr_service
+from nvt_ops.infrastructure.auth.guard import authenticate
+from nvt_ops.modules.ocr.service import ImageRecognitionService, RecognitionUnavailable
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"image-data"
 

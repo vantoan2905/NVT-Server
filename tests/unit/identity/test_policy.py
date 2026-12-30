@@ -1,6 +1,6 @@
 import pytest
 
-from eke_ops.modules.identity.policy import (
+from nvt_ops.modules.identity.policy import (
     AuthorizationDenied,
     Principal,
     authorize,
@@ -66,8 +66,8 @@ def test_decorator_blocks_operation_before_it_runs_and_preserves_reason() -> Non
 
 
 def test_typed_document_scope_preserves_authorization_rules() -> None:
-    from eke_ops.modules.identity.dto import DocumentScope
-    from eke_ops.modules.knowledge.dto import DocumentAccess
+    from nvt_ops.modules.identity.dto import DocumentScope
+    from nvt_ops.modules.knowledge.dto import DocumentAccess
 
     user = principal("user-eng", "org-northstar", {"engineering"})
     document = DocumentAccess.from_row(

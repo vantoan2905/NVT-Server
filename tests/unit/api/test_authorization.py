@@ -4,25 +4,25 @@ import pytest
 from fastapi import APIRouter
 from fastapi.testclient import TestClient
 
-from eke_ops.api.app import EkeApplication
-from eke_ops.api.dependencies import (
+from nvt_ops.api.app import NvtApplication
+from nvt_ops.api.dependencies import (
     get_chat_service,
     get_document_service,
     get_identity_service,
     get_membership_service,
 )
-from eke_ops.core.config import Settings
-from eke_ops.infrastructure.auth.guard import public, unauthorized
-from eke_ops.modules.chatbot.dto import AskResponse
-from eke_ops.modules.identity.dto import AuthenticatedAccount
-from eke_ops.modules.identity.policy import Principal
-from eke_ops.modules.knowledge.graph.controller import get_graph_service
-from eke_ops.modules.users.service import IdentityService
+from nvt_ops.core.config import Settings
+from nvt_ops.infrastructure.auth.guard import public, unauthorized
+from nvt_ops.modules.chatbot.dto import AskResponse
+from nvt_ops.modules.identity.dto import AuthenticatedAccount
+from nvt_ops.modules.identity.policy import Principal
+from nvt_ops.modules.knowledge.graph.controller import get_graph_service
+from nvt_ops.modules.users.service import IdentityService
 
 
 @pytest.fixture
 def api():
-    app = EkeApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
+    app = NvtApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
     account = AuthenticatedAccount("account", "user@example.test", "User", "user")
     app.state.services.guard.verify = Mock(return_value=(account, "token-hash"))
     identity = Mock(spec=IdentityService)
@@ -114,7 +114,7 @@ def test_membership_decorator_denies_cross_tenant_requests(
 
 
 def test_new_application_routes_require_a_session_unless_public():
-    app = EkeApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
+    app = NvtApplication(Settings(env={"DATABASE_URL": "sqlite://"}))
     account = AuthenticatedAccount("account", "user@example.test", "User", None)
 
     def verify(token):
